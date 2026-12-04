@@ -1,0 +1,14 @@
+# ============================================================================
+# BioFrio Guard - Proyecto Final Desarrollo de Software VIII (UTP)
+# ============================================================================
+# Aportes en el desarrollo del examen (completar con los nombres del equipo):
+#   - [Integrante 1]: Diseno del circuito ordenado en Wokwi y firmware MicroPython
+#   - [Integrante 2]: Backend basico en Python, base de datos SQLite y scripts SQL
+#   - [Integrante 3]: Integracion MQTT/ThingSpeak, pruebas y documentacion
+# ============================================================================
+# Nota: El backend cuenta con respaldos sobre la libreria estandar de Python
+# (sqlite3, http.server, socket, urllib), por lo que puede ejecutarse incluso
+# sin instalar paquetes adicionales. Las librerias recomendadas son:
+
+paho-mqtt>=2.1.0
+requests>=2.31.0

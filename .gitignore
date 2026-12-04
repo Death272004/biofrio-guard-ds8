@@ -1,0 +1,9 @@
+# Archivos de ejecucion local y temporales
+backend/biofrio.db
+backend/.biofrio.pid
+backend/servidor.log
+**/__pycache__/
+*.pyc
+*.pyo
+.venv/
+.DS_Store

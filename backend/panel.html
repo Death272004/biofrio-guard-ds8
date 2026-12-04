@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BioFrío Guard — Dashboard Real IoT (Bidireccional)</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #162033;
+      --card-alt: #1c2940;
+      --border: #2b3b57;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --warn: #eab308;
+      --danger: #ef4444;
+      --cold: #38bdf8;
+      --accent: #0ea5e9;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 18px; }
+    .contenedor { max-width: 1280px; margin: 0 auto; }
+
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 12px;
+    }
+    h1 { margin: 0; font-size: 1.45rem; letter-spacing: -0.02em; }
+    .subtitulo { color: var(--muted); font-size: 0.88rem; margin-top: 3px; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      padding: 6px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+      background: var(--card); border: 1px solid var(--border);
+    }
+
+    .banner-alarma {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 12px 16px; border-radius: 12px; margin-bottom: 16px;
+      border: 1px solid var(--border); background: #13251e; transition: all 0.2s ease;
+    }
+    .banner-alarma.idle { background: #162033; border-color: #334155; }
+    .banner-alarma.warn { background: #2b220d; border-color: #ca8a04; }
+    .banner-alarma.crit { background: #331317; border-color: #dc2626; animation: pulso 1.3s infinite; }
+    .banner-alarma.cold { background: #0e2438; border-color: #0284c7; animation: pulso 1.3s infinite; }
+    @keyframes pulso { 0%, 100% { opacity: 1; } 50% { opacity: 0.82; } }
+
+    .grid-kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px; margin-bottom: 16px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+    }
+    .card-title {
+      font-size: 0.9rem; font-weight: 700; color: #e2e8f0; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .card-label { color: var(--muted); font-size: 0.82rem; }
+    .card-val { font-size: 1.75rem; font-weight: 700; margin-top: 4px; }
+    .card-meta { color: var(--muted); font-size: 0.78rem; margin-top: 4px; }
+
+    .grid-principal {
+      display: grid; grid-template-columns: 1.05fr 1.35fr; gap: 16px; margin-bottom: 16px;
+    }
+    .dos-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 960px) {
+      .grid-principal, .dos-col { grid-template-columns: 1fr; }
+    }
+
+    .lcd-bezel {
+      background: #0d1b2a; border: 3px solid #334155; border-radius: 10px; padding: 10px;
+      margin-bottom: 12px;
+    }
+    .lcd-screen {
+      background: linear-gradient(180deg, #65a30d 0%, #4d7c0f 100%);
+      color: #052e16; font-family: "Courier New", Consolas, monospace; font-weight: 800;
+      font-size: 1.25rem; line-height: 1.45; letter-spacing: 0.08em;
+      padding: 10px 14px; border-radius: 6px; box-shadow: inset 0 2px 6px rgba(0,0,0,0.4);
+      white-space: pre;
+    }
+    .actuadores-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    }
+    .act-item {
+      background: var(--card-alt); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; display: flex; align-items: center; gap: 10px;
+    }
+    .led-dot {
+      width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+      border: 2px solid rgba(255,255,255,0.35);
+      background: #475569; box-shadow: none;
+    }
+    .led-dot.VERDE { background: #22c55e; box-shadow: 0 0 14px #22c55e; }
+    .led-dot.AMARILLO { background: #eab308; box-shadow: 0 0 14px #eab308; }
+    .led-dot.ROJO { background: #ef4444; box-shadow: 0 0 16px #ef4444; }
+    .led-dot.AZUL { background: #38bdf8; box-shadow: 0 0 14px #38bdf8; }
+    .led-dot.APAGADO { background: #475569; box-shadow: none; }
+
+    .info-box {
+      background: var(--card-alt); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 10px; font-size: 0.85rem; line-height: 1.5;
+    }
+    .info-box strong { color: #f8fafc; }
+
+    input[type="text"], input[type="number"] {
+      background: #0f172a; color: var(--text); border: 1px solid var(--border);
+      border-radius: 7px; padding: 7px 10px; font-size: 0.86rem; width: 100%;
+    }
+    .acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    button {
+      background: #0284c7; color: #fff; border: none; border-radius: 8px;
+      padding: 8px 12px; font-weight: 600; cursor: pointer; font-size: 0.82rem;
+      transition: filter 0.15s;
+    }
+    button:hover { filter: brightness(1.12); }
+    button.sec { background: #334155; }
+    button.warn { background: #b45309; }
+    button.danger { background: #b91c1c; }
+    button.ok { background: #15803d; }
+    button.rgb-v { background: #16a34a; }
+    button.rgb-a { background: #ca8a04; color: #0f172a; }
+    button.rgb-r { background: #dc2626; }
+    button.rgb-z { background: #0284c7; }
+
+    .umbrales-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px;
+      margin-bottom: 10px;
+    }
+    .campo label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
+    .lcd-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+
+    canvas { width: 100%; height: 220px; display: block; background: #0f172a; border-radius: 8px; border: 1px solid var(--border); }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.81rem; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .pill-ok { color: var(--ok); font-weight: 700; }
+    .pill-warn { color: var(--warn); font-weight: 700; }
+    .pill-err { color: var(--danger); font-weight: 700; }
+    .pill-cold { color: var(--cold); font-weight: 700; }
+    .pill-muted { color: var(--muted); font-weight: 600; }
+    .aviso-barra {
+      margin-top: 8px; font-size: 0.84rem; color: var(--cold); min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="contenedor">
+    <header>
+      <div>
+        <h1>BioFrío Guard — Dashboard Real IoT</h1>
+        <div class="subtitulo">100% datos reales desde el circuito Raspberry Pi Pico W (Wokwi) y control bidireccional de alarmas y actuadores por MQTT</div>
+      </div>
+      <div class="badges">
+        <span class="badge" id="badge-circuito">Circuito: Esperando...</span>
+        <span class="badge" id="badge-estado">Estado: --</span>
+        <span class="badge" id="badge-modo">Modo: --</span>
+        <span class="badge" id="badge-mqtt">MQTT: --</span>
+        <span class="badge" id="badge-nube">ThingSpeak: --</span>
+        <button class="sec" id="btn-sonido" onclick="alternarSonidoPC()">🔇 Sonido PC: OFF</button>
+      </div>
+    </header>
+
+    <div class="banner-alarma idle" id="banner-alarma">
+      <div>
+        <strong id="banner-titulo">Esperando conexión real del circuito Wokwi</strong>
+        <div class="card-meta" id="banner-detalle" style="margin-top:2px;">No se muestran datos ni alertas ficticias. Inicia la simulación en Wokwi para recibir telemetría real.</div>
+      </div>
+      <div class="acciones" style="margin-top:0;">
+        <button class="danger" onclick="enviarComando('PROBAR_ALARMA')">🔔 Activar Alarma en Circuito</button>
+        <button class="warn" onclick="enviarComando('SILENCIAR_ALARMA')">🔕 Silenciar Alarma</button>
+        <button class="ok" onclick="enviarComando('MODO_AUTO')">♻️ Modo Automático</button>
+      </div>
+    </div>
+
+    <section class="grid-kpis">
+      <div class="card">
+        <div class="card-label">Temperatura (DHT22)</div>
+        <div class="card-val" id="val-temp">-- °C</div>
+        <div class="card-meta" id="meta-temp">Rango seguro: 2.0 – 8.0 °C</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Humedad Relativa</div>
+        <div class="card-val" id="val-hum">-- %</div>
+        <div class="card-meta" id="meta-hum">Límite máximo: 75 %</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Luz Interna (LDR)</div>
+        <div class="card-val" id="val-luz">-- %</div>
+        <div class="card-meta" id="meta-luz">Límite exposición: 65 %</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Batería Respaldo (UPS)</div>
+        <div class="card-val" id="val-ups">-- %</div>
+        <div class="card-meta" id="meta-ups">Mínimo seguro: 25 %</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Sensor Puerta (PIR)</div>
+        <div class="card-val" id="val-puerta" style="font-size:1.3rem;">Sin datos</div>
+        <div class="card-meta" id="meta-origen">Esperando paquete MQTT real</div>
+      </div>
+    </section>
+
+    <section class="grid-principal">
+      <!-- Panel Izquierdo: Estado Real de Actuadores del Circuito -->
+      <div class="card">
+        <div class="card-title">
+          <span>Estado Real del Circuito (Actuadores y LCD)</span>
+          <span class="card-label" id="estado-simulacion">Esperando Wokwi</span>
+        </div>
+        <div class="lcd-bezel">
+          <div class="lcd-screen" id="lcd-virtual">Esperando Pico W&#10;Inicia Wokwi... </div>
+        </div>
+        <div class="actuadores-grid">
+          <div class="act-item">
+            <div class="led-dot APAGADO" id="dot-rgb"></div>
+            <div>
+              <div class="card-label">LED RGB Estado</div>
+              <strong id="txt-rgb">--</strong>
+            </div>
+          </div>
+          <div class="act-item">
+            <span style="font-size:1.4rem;">❄️</span>
+            <div>
+              <div class="card-label">Compresor (Relé)</div>
+              <strong id="txt-compresor">--</strong>
+            </div>
+          </div>
+          <div class="act-item">
+            <span style="font-size:1.4rem;">🔒</span>
+            <div>
+              <div class="card-label">Cerrojo (Servo)</div>
+              <strong id="txt-cerrojo">--</strong>
+            </div>
+          </div>
+          <div class="act-item">
+            <span style="font-size:1.4rem;">🔊</span>
+            <div>
+              <div class="card-label">Alarma (Buzzer)</div>
+              <strong id="txt-buzzer">--</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Derecho: Gráfica en Tiempo Real -->
+      <div class="card">
+        <div class="card-title">
+          <span>Tendencia Real (Temperatura y Humedad desde Wokwi)</span>
+          <span class="card-label">Últimas 25 lecturas reales</span>
+        </div>
+        <canvas id="grafica-rt" width="680" height="220"></canvas>
+        <div class="card-meta" style="margin-top:6px;">
+          Línea azul: Temperatura real (°C) | Línea verde: Humedad real (%) | Bandas rojas: límites mín/máx de vacunas
+        </div>
+      </div>
+    </section>
+
+    <section class="dos-col">
+      <!-- Conexión Real Bidireccional con Wokwi -->
+      <div class="card">
+        <div class="card-title">
+          <span>Enlace Real Bidireccional con el Circuito Wokwi</span>
+          <button class="sec" onclick="enviarComando('FORZAR_LECTURA')">🔄 Solicitar Lectura Real</button>
+        </div>
+        <div class="info-box" id="box-enlace-estado">
+          <strong>Estado del enlace:</strong> Esperando la primera lectura real desde el circuito Wokwi por MQTT (<code>utp/ds8/biofrio/lecturas</code>).
+        </div>
+        <div class="info-box">
+          <strong>Circuito Wokwi → Dashboard:</strong><br/>
+          Mueve el sensor <strong>DHT22</strong>, dispara movimiento en el <strong>PIR</strong>, cambia la luz en el <strong>LDR</strong> o baja el <strong>potenciómetro UPS</strong> en Wokwi. Este panel solo muestra y alerta lo que realmente mide el circuito.
+        </div>
+        <div class="info-box">
+          <strong>Dashboard → Circuito Wokwi:</strong><br/>
+          Usa los botones del panel derecho para <strong>activar o silenciar la alarma (buzzer + LED RGB)</strong>, encender el <strong>compresor (relé)</strong>, mover el <strong>cerrojo (servo)</strong>, escribir en la <strong>pantalla LCD</strong> o cambiar umbrales directamente en la Pico W.
+        </div>
+        <div class="acciones">
+          <a href="https://wokwi.com/projects/new/micropython-pi-pico-w" target="_blank" rel="noopener" style="text-decoration:none;">
+            <button>🚀 Abrir Wokwi</button>
+          </a>
+          <a href="/descargar/wokwi.zip" download="biofrio_wokwi_project.zip" style="text-decoration:none;">
+            <button class="ok">⬇️ Descargar ZIP Wokwi</button>
+          </a>
+          <button class="sec" onclick="copiarDiagramJSON()">📋 Copiar diagram.json</button>
+        </div>
+      </div>
+
+      <!-- Control Real de Alarmas, Actuadores, LCD y Umbrales del Circuito -->
+      <div class="card">
+        <div class="card-title"><span>Control Real de Alarmas, Actuadores, LCD y Umbrales</span></div>
+
+        <div class="card-label">Alarmas, Compresor y Cerrojo (envía orden real al circuito por MQTT)</div>
+        <div class="acciones" style="margin-bottom:12px;">
+          <button class="danger" onclick="enviarComando('PROBAR_ALARMA')">🔔 Activar Alarma</button>
+          <button class="warn" onclick="enviarComando('SILENCIAR_ALARMA')">🔕 Silenciar Alarma</button>
+          <button class="ok" onclick="enviarComando('REACTIVAR_ALARMA')">🔊 Reactivar Alarma</button>
+          <button onclick="enviarComando('ACTIVAR_COMPRESOR')">❄️ Encender Compresor</button>
+          <button class="sec" onclick="enviarComando('APAGAR_COMPRESOR')">Apagar Compresor</button>
+          <button onclick="enviarComando('BLOQUEAR_PUERTA')">🔒 Bloquear Cerrojo 90°</button>
+          <button class="sec" onclick="enviarComando('ABRIR_PUERTA')">🔓 Abrir Cerrojo 0°</button>
+          <button class="ok" onclick="enviarComando('MODO_AUTO')">♻️ Modo Auto</button>
+        </div>
+
+        <div class="card-label">Color Manual del LED RGB en el Circuito</div>
+        <div class="acciones" style="margin-bottom:12px;">
+          <button class="rgb-v" onclick="enviarComando('COLOR_LED', 'VERDE')">Verde</button>
+          <button class="rgb-a" onclick="enviarComando('COLOR_LED', 'AMARILLO')">Amarillo</button>
+          <button class="rgb-r" onclick="enviarComando('COLOR_LED', 'ROJO')">Rojo</button>
+          <button class="rgb-z" onclick="enviarComando('COLOR_LED', 'AZUL')">Azul</button>
+        </div>
+
+        <div class="card-label" style="margin-bottom:4px;">Mensaje en Pantalla LCD 16x2 del Circuito</div>
+        <div class="lcd-inputs">
+          <input type="text" id="in-lcd1" maxlength="16" placeholder="Línea 1 (máx. 16)" />
+          <input type="text" id="in-lcd2" maxlength="16" placeholder="Línea 2 (máx. 16)" />
+        </div>
+        <div class="acciones" style="margin-bottom:12px;">
+          <button onclick="enviarMensajeLCD()">📟 Mostrar en LCD</button>
+          <button class="sec" onclick="enviarComando('MENSAJE_LCD', '')">Restaurar LCD Auto</button>
+        </div>
+
+        <div class="card-label" style="margin-bottom:6px;">Umbrales de Alarma del Circuito (enviados a la Pico W)</div>
+        <div class="umbrales-grid">
+          <div class="campo"><label>Temp Mín (°C)</label><input type="number" step="0.5" id="u-tmin" value="2.0" /></div>
+          <div class="campo"><label>Temp Máx (°C)</label><input type="number" step="0.5" id="u-tmax" value="8.0" /></div>
+          <div class="campo"><label>Hum Máx (%)</label><input type="number" step="1" id="u-hmax" value="75" /></div>
+          <div class="campo"><label>Luz Máx (%)</label><input type="number" step="1" id="u-lmax" value="65" /></div>
+          <div class="campo"><label>UPS Mín (%)</label><input type="number" step="1" id="u-umin" value="25" /></div>
+        </div>
+        <button onclick="guardarUmbrales()">💾 Enviar Umbrales al Circuito</button>
+        <div class="aviso-barra" id="aviso-cmd">Esperando conexión real del circuito Wokwi.</div>
+      </div>
+    </section>
+
+    <!-- Historiales SQLite (solo datos reales recibidos) -->
+    <section class="card" style="margin-bottom: 16px;">
+      <div class="card-title">
+        <span>Historial de Lecturas Reales (SQLite)</span>
+        <div class="acciones" style="margin-top:0;">
+          <button class="sec" id="btn-f-todas" onclick="fijarFiltro('todas')">Todas</button>
+          <button class="sec" id="btn-f-alertas" onclick="fijarFiltro('alertas')">Solo Alertas</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha / Hora</th>
+            <th>Temp (°C)</th>
+            <th>Hum (%)</th>
+            <th>Luz (%)</th>
+            <th>UPS (%)</th>
+            <th>Puerta</th>
+            <th>Compresor</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-lecturas"></tbody>
+      </table>
+    </section>
+
+    <section class="dos-col">
+      <div class="card">
+        <div class="card-title"><span>Eventos e Interrupciones Reales del Circuito</span></div>
+        <table>
+          <thead><tr><th>Hora</th><th>Tipo</th><th>Nivel</th><th>Detalle</th></tr></thead>
+          <tbody id="tabla-eventos"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Comandos Enviados al Circuito y Confirmaciones (ACK)</span></div>
+        <table>
+          <thead><tr><th>Hora</th><th>Comando</th><th>Origen</th><th>Estado</th></tr></thead>
+          <tbody id="tabla-comandos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span>Circuito Placa Madre BioFrío Guard</span>
+      </div>
+      <img src="/circuito.png" alt="Circuito ordenado tipo placa madre BioFrío Guard"
+           style="width:100%; max-height:360px; object-fit:contain; border-radius:8px; border:1px solid var(--border); background:#0f172a;" />
+    </section>
+  </div>
+
+  <script>
+    let sonidoPC = false;
+    let audioCtx = null;
+    let datosRealesActivos = false;
+    let nivelAlarmaActual = "DESCONECTADO";
+    let alarmaSilenciadaActual = false;
+    let filtroLecturas = "todas";
+    let cacheUmbrales = { temp_min: 2.0, temp_max: 8.0 };
+
+    function claseEstado(texto) {
+      const t = String(texto || "").toUpperCase();
+      if (t.includes("ESPERANDO") || t.includes("DESCONECTADO")) return "pill-muted";
+      if (t.includes("FRIO")) return "pill-cold";
+      if (t.includes("CRITIC") || t.includes("PRUEBA")) return "pill-err";
+      if (t.includes("ALERTA") || t.includes("ALTA")) return "pill-warn";
+      return "pill-ok";
+    }
+
+    function mostrarAviso(texto) {
+      document.getElementById("aviso-cmd").textContent = texto;
+    }
+
+    function alternarSonidoPC() {
+      sonidoPC = !sonidoPC;
+      if (sonidoPC && !audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      document.getElementById("btn-sonido").textContent =
+        sonidoPC ? "🔊 Sonido PC: ON" : "🔇 Sonido PC: OFF";
+    }
+
+    function emitirPitidoSiCorresponde() {
+      if (
+        !sonidoPC ||
+        !audioCtx ||
+        !datosRealesActivos ||
+        alarmaSilenciadaActual ||
+        nivelAlarmaActual === "NORMAL" ||
+        nivelAlarmaActual === "DESCONECTADO"
+      ) return;
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = nivelAlarmaActual === "CRITICA" ? "square" : "sine";
+      osc.frequency.value = nivelAlarmaActual === "CRITICA" ? 880 : 540;
+      gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.18);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.19);
+    }
+
+    async function enviarComando(cmd, parametro = "") {
+      mostrarAviso("Enviando orden real " + cmd + " al circuito...");
+      try {
+        const res = await fetch("/api/comando", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ comando: cmd, parametro: parametro, origen: "dashboard_web" })
+        });
+        const data = await res.json();
+        mostrarAviso(data.mensaje || "Orden enviada.");
+        await cargarTodo();
+      } catch (e) {
+        mostrarAviso("Error enviando orden: " + e);
+      }
+    }
+
+    async function enviarMensajeLCD() {
+      const l1 = document.getElementById("in-lcd1").value;
+      const l2 = document.getElementById("in-lcd2").value;
+      await enviarComando("MENSAJE_LCD", { linea1: l1, linea2: l2 });
+    }
+
+    async function guardarUmbrales() {
+      const carga = {
+        temp_min: Number(document.getElementById("u-tmin").value),
+        temp_max: Number(document.getElementById("u-tmax").value),
+        hum_max: Number(document.getElementById("u-hmax").value),
+        luz_max: Number(document.getElementById("u-lmax").value),
+        ups_min: Number(document.getElementById("u-umin").value)
+      };
+      mostrarAviso("Enviando umbrales al circuito...");
+      try {
+        const res = await fetch("/api/umbrales", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(carga)
+        });
+        const data = await res.json();
+        mostrarAviso(data.mensaje || "Umbrales enviados.");
+        await cargarTodo();
+      } catch (e) {
+        mostrarAviso("Error enviando umbrales: " + e);
+      }
+    }
+
+    function fijarFiltro(f) {
+      filtroLecturas = f;
+      cargarTodo();
+    }
+
+    async function copiarDiagramJSON() {
+      mostrarAviso("Copiando diagram.json al portapapeles...");
+      try {
+        const res = await fetch("/api/wokwi-diagram");
+        const texto = await res.text();
+        if (navigator.clipboard) {
+          await navigator.clipboard.writeText(texto);
+          mostrarAviso("diagram.json copiado. Pégalo en la pestaña diagram.json de Wokwi.");
+        } else {
+          mostrarAviso("No se pudo acceder al portapapeles; usa Descargar ZIP Wokwi.");
+        }
+      } catch (e) {
+        mostrarAviso("Error copiando diagram.json: " + e);
+      }
+    }
+
+    function dibujarGrafica(lecturas) {
+      const canvas = document.getElementById("grafica-rt");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const datos = [...lecturas].slice(0, 25).reverse();
+      const padL = 42, padR = 20, padT = 18, padB = 26;
+      const gw = W - padL - padR;
+      const gh = H - padT - padB;
+
+      const tLow = -4, tHigh = 20;
+      const yTemp = t => padT + gh - ((Math.max(tLow, Math.min(tHigh, t)) - tLow) / (tHigh - tLow)) * gh;
+      const yHum = h => padT + gh - ((Math.max(0, Math.min(100, h))) / 100) * gh;
+
+      ctx.strokeStyle = "#1e293b";
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "11px sans-serif";
+      for (const t of [0, 2, 8, 15, 20]) {
+        const y = yTemp(t);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        ctx.fillText(t + "°", 6, y + 4);
+      }
+
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = "rgba(239,68,68,0.65)";
+      for (const lim of [cacheUmbrales.temp_min, cacheUmbrales.temp_max]) {
+        const y = yTemp(lim);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      if (datos.length < 1) {
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "13px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Esperando lecturas reales del circuito Wokwi por MQTT...", W / 2, H / 2);
+        ctx.textAlign = "left";
+        return;
+      }
+
+      const xPos = i => datos.length === 1 ? padL + gw / 2 : padL + (i / (datos.length - 1)) * gw;
+
+      ctx.strokeStyle = "#22c55e";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      datos.forEach((d, i) => {
+        const x = xPos(i), y = yHum(Number(d.humedad_pct));
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      datos.forEach((d, i) => {
+        const x = xPos(i), y = yTemp(Number(d.temperatura_c));
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      datos.forEach((d, i) => {
+        const x = xPos(i), y = yTemp(Number(d.temperatura_c));
+        ctx.fillStyle = String(d.estado_sistema).includes("CRITIC") ? "#ef4444" : "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function actualizarBanner(inter, ctrl, sen) {
+      const b = document.getElementById("banner-alarma");
+      const tit = document.getElementById("banner-titulo");
+      const det = document.getElementById("banner-detalle");
+      b.className = "banner-alarma";
+
+      if (!inter.datos_reales_recibidos) {
+        b.classList.add("idle");
+        tit.textContent = "Esperando conexión real del circuito Wokwi";
+        det.textContent = "Sin datos ni alertas ficticias. Inicia la simulación en Wokwi para recibir telemetría real por MQTT.";
+        return;
+      }
+
+      const est = String(ctrl.estado_sistema || "OPTIMO_2_8C");
+      const sufijo = inter.circuito_en_linea ? "" : " (Último estado real recibido; circuito sin señal reciente)";
+
+      if (est === "PRUEBA_ALARMA") {
+        b.classList.add("crit");
+        tit.textContent = "ALARMA ACTIVADA EN EL CIRCUITO (PRUEBA)";
+        det.textContent = (ctrl.alarma_silenciada
+          ? "Alarma sonora silenciada manualmente en la Pico W."
+          : "Buzzer y LED rojo activos en el circuito Wokwi.") + sufijo;
+      } else if (est === "CRITICA_CALOR") {
+        b.classList.add("crit");
+        tit.textContent = "ALERTA CRÍTICA REAL: TEMPERATURA ALTA (" + Number(sen.temperatura_c).toFixed(1) + " °C)";
+        det.textContent = "El sensor DHT22 del circuito excede el límite máximo de " + cacheUmbrales.temp_max + " °C." + sufijo;
+      } else if (est === "CRITICA_FRIO") {
+        b.classList.add("cold");
+        tit.textContent = "ALERTA CRÍTICA REAL: RIESGO DE CONGELACIÓN (" + Number(sen.temperatura_c).toFixed(1) + " °C)";
+        det.textContent = "El sensor DHT22 del circuito bajó del mínimo de " + cacheUmbrales.temp_min + " °C." + sufijo;
+      } else if (est === "ALERTA_PREVENTIVA") {
+        b.classList.add("warn");
+        tit.textContent = "ALERTA PREVENTIVA REAL EN CÁMARA DE VACUNAS";
+        det.textContent = "Un sensor del circuito (PIR puerta, luz LDR, humedad o batería UPS) superó su límite." + sufijo;
+      } else {
+        tit.textContent = "Cadena de Frío Segura (" + cacheUmbrales.temp_min + " °C – " + cacheUmbrales.temp_max + " °C)";
+        det.textContent = "Todos los sensores reales del circuito están dentro de rango normal." + sufijo;
+      }
+    }
+
+    async function cargarTodo() {
+      try {
+        const [rEst, rLec, rEv, rCmd] = await Promise.all([
+          fetch("/api/estado"),
+          fetch("/api/lecturas?limite=25"),
+          fetch("/api/eventos?limite=10"),
+          fetch("/api/comandos?limite=10")
+        ]);
+        const est = await rEst.json();
+        const lecturas = await rLec.json();
+        const eventos = await rEv.json();
+        const comandos = await rCmd.json();
+
+        document.getElementById("badge-mqtt").textContent =
+          "MQTT: " + (est.mqtt.conectado ? "Conectado" : "Reconectando");
+        document.getElementById("badge-nube").textContent =
+          "ThingSpeak: " + (est.nube.configurada ? "Activo" : "Opcional");
+
+        const inter = est.interactivo || {};
+        const umb = inter.umbrales || cacheUmbrales;
+        const sen = inter.sensores || {};
+        const ctrl = inter.controles || {};
+        cacheUmbrales = umb;
+        datosRealesActivos = Boolean(inter.datos_reales_recibidos && inter.circuito_en_linea);
+        nivelAlarmaActual = ctrl.nivel_alarma || "DESCONECTADO";
+        alarmaSilenciadaActual = Boolean(ctrl.alarma_silenciada);
+
+        const badgeCirc = document.getElementById("badge-circuito");
+        if (inter.circuito_en_linea) {
+          badgeCirc.textContent = "Circuito Wokwi: EN VIVO";
+          badgeCirc.className = "badge pill-ok";
+        } else if (inter.datos_reales_recibidos) {
+          badgeCirc.textContent = "Circuito Wokwi: Sin señal reciente";
+          badgeCirc.className = "badge pill-warn";
+        } else {
+          badgeCirc.textContent = "Circuito Wokwi: Esperando...";
+          badgeCirc.className = "badge pill-muted";
+        }
+
+        const boxEnlace = document.getElementById("box-enlace-estado");
+        if (inter.circuito_en_linea) {
+          boxEnlace.innerHTML =
+            "<strong>🟢 Circuito Wokwi conectado en vivo</strong> (" +
+            (sen.dispositivo_id || "pico_biofrio_01") +
+            "). Último paquete real recibido hace " +
+            (inter.segundos_desde_ultima ?? 0) + " s (" +
+            (inter.ultima_marca_tiempo || "--") + ").";
+        } else if (inter.datos_reales_recibidos) {
+          boxEnlace.innerHTML =
+            "<strong>🟡 Sin señal reciente del circuito.</strong> Mostrando la última lectura real guardada en SQLite (" +
+            (inter.ultima_marca_tiempo || "--") + "). Inicia Wokwi para retomar datos en vivo.";
+        } else {
+          boxEnlace.innerHTML =
+            "<strong>⚪ Esperando circuito Wokwi (Sin datos ficticios).</strong> Cuando presiones Play en Wokwi, los sensores reales aparecerán aquí automáticamente por MQTT.";
+        }
+
+        const idActivo = document.activeElement ? document.activeElement.id : "";
+        if (!["u-tmin", "u-tmax", "u-hmax", "u-lmax", "u-umin"].includes(idActivo)) {
+          document.getElementById("u-tmin").value = umb.temp_min;
+          document.getElementById("u-tmax").value = umb.temp_max;
+          document.getElementById("u-hmax").value = umb.hum_max;
+          document.getElementById("u-lmax").value = umb.luz_max;
+          document.getElementById("u-umin").value = umb.ups_min;
+        }
+
+        document.getElementById("meta-temp").textContent = "Rango seguro: " + umb.temp_min + " – " + umb.temp_max + " °C";
+        document.getElementById("meta-hum").textContent = "Límite máximo: " + umb.hum_max + " %";
+        document.getElementById("meta-luz").textContent = "Límite exposición: " + umb.luz_max + " %";
+        document.getElementById("meta-ups").textContent = "Mínimo seguro: " + umb.ups_min + " %";
+
+        const badgeEst = document.getElementById("badge-estado");
+        badgeEst.textContent = "Estado: " + (ctrl.estado_sistema || "ESPERANDO_CIRCUITO");
+        badgeEst.className = "badge " + claseEstado(ctrl.estado_sistema);
+        document.getElementById("badge-modo").textContent = inter.datos_reales_recibidos
+          ? ("Modo: " + (ctrl.modo_automatico ? "Automático" : "Manual"))
+          : "Modo: --";
+
+        if (inter.datos_reales_recibidos && sen.temperatura_c !== null && sen.temperatura_c !== undefined) {
+          document.getElementById("val-temp").textContent = Number(sen.temperatura_c).toFixed(1) + " °C";
+          document.getElementById("val-hum").textContent = Number(sen.humedad_pct).toFixed(0) + " %";
+          document.getElementById("val-luz").textContent = Number(sen.luz_pct).toFixed(0) + " %";
+          document.getElementById("val-ups").textContent = Number(sen.respaldo_pct).toFixed(0) + " %";
+          document.getElementById("val-puerta").textContent = sen.puerta_abierta ? "Puerta ABIERTA" : "Puerta CERRADA";
+          document.getElementById("meta-origen").textContent = inter.circuito_en_linea
+            ? "Origen: Circuito Wokwi (MQTT vivo)"
+            : "Origen: Última lectura real (SQLite)";
+          document.getElementById("estado-simulacion").textContent = inter.circuito_en_linea
+            ? "Telemetría real en vivo"
+            : "Última lectura real";
+          document.getElementById("txt-compresor").textContent = ctrl.compresor_activo ? "ENCENDIDO" : "APAGADO";
+          document.getElementById("txt-cerrojo").textContent = ctrl.cerrojo_cerrado ? "Cerrado (90°)" : "Abierto (0°)";
+          document.getElementById("txt-buzzer").textContent = ctrl.alarma_silenciada
+            ? "Silenciada"
+            : (ctrl.nivel_alarma === "NORMAL" ? "En calma" : "ACTIVA (" + ctrl.nivel_alarma + ")");
+        } else {
+          document.getElementById("val-temp").textContent = "-- °C";
+          document.getElementById("val-hum").textContent = "-- %";
+          document.getElementById("val-luz").textContent = "-- %";
+          document.getElementById("val-ups").textContent = "-- %";
+          document.getElementById("val-puerta").textContent = "Sin datos";
+          document.getElementById("meta-origen").textContent = "Esperando paquete MQTT real";
+          document.getElementById("estado-simulacion").textContent = "Esperando Wokwi";
+          document.getElementById("txt-compresor").textContent = "--";
+          document.getElementById("txt-cerrojo").textContent = "--";
+          document.getElementById("txt-buzzer").textContent = "--";
+        }
+
+        const l1 = String(ctrl.lcd_linea1 || "").padEnd(16, " ").slice(0, 16);
+        const l2 = String(ctrl.lcd_linea2 || "").padEnd(16, " ").slice(0, 16);
+        document.getElementById("lcd-virtual").textContent = l1 + "\n" + l2;
+
+        const color = String(ctrl.color_rgb || "APAGADO").toUpperCase();
+        const dot = document.getElementById("dot-rgb");
+        dot.className = "led-dot " + color;
+        document.getElementById("txt-rgb").textContent = color;
+
+        actualizarBanner(inter, ctrl, sen);
+        dibujarGrafica(lecturas);
+
+        const filtradas = filtroLecturas === "alertas"
+          ? lecturas.filter(l => !String(l.estado_sistema).includes("OPTIMO"))
+          : lecturas;
+
+        document.getElementById("tabla-lecturas").innerHTML = filtradas.length
+          ? filtradas.slice(0, 10).map(l => `
+              <tr>
+                <td>${l.marca_tiempo_dispositivo}</td>
+                <td>${Number(l.temperatura_c).toFixed(1)}</td>
+                <td>${Number(l.humedad_pct).toFixed(0)}</td>
+                <td>${Number(l.luz_pct).toFixed(0)}</td>
+                <td>${Number(l.respaldo_pct).toFixed(0)}</td>
+                <td>${l.puerta_abierta ? "Abierta" : "Cerrada"}</td>
+                <td>${l.compresor_activo ? "ON" : "OFF"}</td>
+                <td class="${claseEstado(l.estado_sistema)}">${l.estado_sistema}</td>
+              </tr>`).join("")
+          : '<tr><td colspan="8" style="text-align:center; color:#94a3b8;">Aún no hay lecturas reales recibidas desde el circuito Wokwi.</td></tr>';
+
+        document.getElementById("tabla-eventos").innerHTML = eventos.length
+          ? eventos.map(e => `
+              <tr>
+                <td>${e.creado_en}</td>
+                <td>${e.tipo_evento}</td>
+                <td class="${claseEstado(e.severidad)}">${e.severidad}</td>
+                <td>${e.descripcion}</td>
+              </tr>`).join("")
+          : '<tr><td colspan="4" style="text-align:center; color:#94a3b8;">Sin eventos reales registrados todavía.</td></tr>';
+
+        document.getElementById("tabla-comandos").innerHTML = comandos.length
+          ? comandos.map(c => `
+              <tr>
+                <td>${c.marca_tiempo}</td>
+                <td>${c.comando}</td>
+                <td>${c.origen}</td>
+                <td class="${c.estado === 'CONFIRMADO' ? 'pill-ok' : 'pill-warn'}">${c.estado}</td>
+              </tr>`).join("")
+          : '<tr><td colspan="4" style="text-align:center; color:#94a3b8;">Aún no se han enviado comandos al circuito.</td></tr>';
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    cargarTodo();
+    setInterval(cargarTodo, 1500);
+    setInterval(emitirPitidoSiCorresponde, 1800);
+  </script>
+</body>
+</html>

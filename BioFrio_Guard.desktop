@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=BioFrio Guard (Dashboard + Wokwi)
+Comment=Inicia el servidor local, el dashboard interactivo y abre Wokwi
+Exec=/home/richard/Documents/Ds8/BioFrio_Guard
+Path=/home/richard/Documents/Ds8
+Icon=/home/richard/Documents/Ds8/docs/icono_biofrio.png
+Terminal=true
+Categories=Development;Science;

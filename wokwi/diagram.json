@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "author": "BioFrio Guard - Proyecto Final DS8 (UTP)",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-pi-pico-w",
+      "id": "pico",
+      "top": 220,
+      "left": 470,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-lcd1602",
+      "id": "lcd1",
+      "top": 48,
+      "left": 85,
+      "attrs": { "pins": "i2c", "i2cAddress": "0x27" }
+    },
+    {
+      "type": "wokwi-dht22",
+      "id": "dht1",
+      "top": 208,
+      "left": 85,
+      "attrs": { "temperature": "4.5", "humidity": "48" }
+    },
+    {
+      "type": "wokwi-pir-motion-sensor",
+      "id": "pir1",
+      "top": 350,
+      "left": 85,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "relay1",
+      "top": 472,
+      "left": 115,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo1",
+      "top": 560,
+      "left": 115,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pot1",
+      "top": 205,
+      "left": 605,
+      "attrs": { "value": "920" }
+    },
+    {
+      "type": "wokwi-photoresistor-sensor",
+      "id": "ldr1",
+      "top": 215,
+      "left": 730,
+      "rotate": 180,
+      "attrs": { "lux": "50" }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "bz1",
+      "top": 298,
+      "left": 725,
+      "attrs": { "volume": "0.6" }
+    },
+    {
+      "type": "wokwi-rgb-led",
+      "id": "rgb1",
+      "top": 425,
+      "left": 720,
+      "attrs": { "common": "cathode" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_r",
+      "top": 496.35,
+      "left": 635,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_g",
+      "top": 524.35,
+      "left": 635,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_b",
+      "top": 538.35,
+      "left": 635,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-junction",
+      "id": "j_pwr_top",
+      "top": 21.2,
+      "left": 557.2,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-junction",
+      "id": "j_pwr_tl",
+      "top": 21.2,
+      "left": 31.2,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-junction",
+      "id": "j_pwr_l1",
+      "top": 84.7,
+      "left": 31.2,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-junction",
+      "id": "j_pwr_l2",
+      "top": 324.1,
+      "left": 31.2,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-junction",
+      "id": "j_pwr_l3",
+      "top": 445.2,
+      "left": 31.2,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-junction",
+      "id": "j_pwr_l4",
+      "top": 486.2,
+      "left": 31.2,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-junction",
+      "id": "j_pwr_tr",
+      "top": 21.2,
+      "left": 945.2,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-junction",
+      "id": "j_pwr_r1",
+      "top": 180.2,
+      "left": 945.2,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-junction",
+      "id": "j_gnd6",
+      "top": 343.25,
+      "left": 627.2,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-junction",
+      "id": "j_gnd4",
+      "top": 539.2,
+      "left": 403.2,
+      "attrs": {}
+    }
+  ],
+  "connections": [
+    [ "pico:3V3", "j_pwr_top:J", "red", [ "h19.06", "v-245.25" ] ],
+    [ "j_pwr_top:J", "j_pwr_tl:J", "red", [ "h-526" ] ],
+    [ "j_pwr_tl:J", "j_pwr_l1:J", "red", [ "v63.5" ] ],
+    [ "j_pwr_l1:J", "lcd1:VCC", "red", [ "h53", "v0" ] ],
+    [ "j_pwr_l1:J", "j_pwr_l2:J", "red", [ "v239.4" ] ],
+    [ "j_pwr_l2:J", "dht1:VCC", "red", [ "h64", "v-6" ] ],
+    [ "j_pwr_l2:J", "j_pwr_l3:J", "red", [ "v121.1" ] ],
+    [ "j_pwr_l3:J", "pir1:VCC", "red", [ "h85.18", "v-8" ] ],
+    [ "j_pwr_l3:J", "j_pwr_l4:J", "red", [ "v41" ] ],
+    [ "j_pwr_l4:J", "relay1:VCC", "red", [ "h79" ] ],
+    [ "j_pwr_l4:J", "servo1:V+", "red", [ "v128.5", "h79" ] ],
+
+    [ "j_pwr_top:J", "j_pwr_tr:J", "red", [ "h388" ] ],
+    [ "j_pwr_tr:J", "j_pwr_r1:J", "red", [ "v159" ] ],
+    [ "j_pwr_r1:J", "pot1:VCC", "red", [ "h-258", "v94.5", "h-38", "v-6" ] ],
+    [ "j_pwr_r1:J", "ldr1:VCC", "red", [ "v100.5", "h-218.34", "v-25.03" ] ],
+
+    [ "lcd1:GND", "pico:GND.1", "black", [ "h-17", "v-42", "h386", "v214.05" ] ],
+    [ "lcd1:SCL", "pico:GP2", "cyan", [ "h-15", "v84.5", "h374", "v68.65" ] ],
+    [ "lcd1:SDA", "pico:GP3", "blue", [ "h-27", "v102", "h376", "v70.25" ] ],
+
+    [ "dht1:GND", "pico:GND.2", "black", [ "h0", "v6.1", "h289.2", "v-28.95" ] ],
+    [ "dht1:SDA", "pico:GP6", "green", [ "h0", "v15.1", "h318.5", "v-28.35" ] ],
+
+    [ "pir1:GND", "pico:GND.3", "black", [ "h0", "v8", "h227.36", "v-101.95" ] ],
+    [ "pir1:OUT", "pico:GP10", "orange", [ "h0", "v18", "h247.08", "v-102.35" ] ],
+
+    [ "relay1:GND", "j_gnd4:J", "black", [ "h-29", "v43", "h322" ] ],
+    [ "servo1:GND", "j_gnd4:J", "black", [ "h-29", "v-58", "h322", "v-6" ] ],
+    [ "j_gnd4:J", "pico:GND.4", "black", [ "v-147.99", "h68.05" ] ],
+    [ "relay1:IN", "pico:GP12", "purple", [ "h-17", "v23.6", "h298", "v-157.19" ] ],
+    [ "servo1:PWM", "pico:GP15", "gold", [ "h-29", "v60", "h336", "v-273.79" ] ],
+
+    [ "pot1:GND", "pico:GND.7", "black", [ "v26.55", "h-91.06" ] ],
+    [ "pot1:SIG", "pico:GP27", "gold", [ "v36.15", "h-101.06" ] ],
+    [ "ldr1:AO", "pico:GP26", "limegreen", [ "h-24", "v88.28", "h-164.72" ] ],
+    [ "ldr1:GND", "j_gnd6:J", "black", [ "h-14", "v97.58", "h-85.66" ] ],
+    [ "bz1:1", "j_gnd6:J", "black", [ "v8", "h-120", "v-41.95" ] ],
+    [ "j_gnd6:J", "pico:GND.6", "black", [ "h-89.06" ] ],
+    [ "bz1:2", "pico:GP21", "orange", [ "v18", "h-142", "v-42.35", "h-77.06" ] ],
+
+    [ "rgb1:R", "r_r:2", "red", [ "v33", "h-34.7" ] ],
+    [ "r_r:1", "pico:GP18", "red", [ "h-30", "v-115.59", "h-62.06" ] ],
+    [ "rgb1:COM", "pico:GND.5", "black", [ "v37", "h-145", "v-119.99", "h-50.06" ] ],
+    [ "rgb1:G", "r_g:2", "green", [ "v61", "h-52.6" ] ],
+    [ "r_g:1", "pico:GP17", "green", [ "h-54", "v-124.39", "h-38.06" ] ],
+    [ "rgb1:B", "r_b:2", "blue", [ "v75", "h-61.9" ] ],
+    [ "r_b:1", "pico:GP16", "blue", [ "h-66", "v-128.79", "h-26.06" ] ]
+  ],
+  "dependencies": {}
+}
