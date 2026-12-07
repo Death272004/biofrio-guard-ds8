@@ -52,5 +52,5 @@ En Windows: haz doble clic en [iniciar_windows.bat](file:///home/richard/Documen
 ### Opción manual por pasos
 1. **(Opcional) Instalar dependencias:** `pip install -r requirements.txt` (el backend funciona también con la librería estándar de Python).
 2. **Iniciar el Backend y Dashboard:** `python3 backend/app.py` y abrir `http://localhost:8000`.
-3. **Probar el circuito en Wokwi:** Importa [entregables/biofrio_wokwi_project.zip](file:///home/richard/Documents/Ds8/entregables/biofrio_wokwi_project.zip) en [Wokwi](https://wokwi.com/projects/new/micropython-pi-pico-w) (también puedes descargarlo directo desde el dashboard) y presiona **Start Simulation**.
+3. **Probar el circuito en Wokwi:** Abre directamente el proyecto guardado en [Wokwi — BioFrío Guard](https://wokwi.com/projects/482783232686248961) (también disponible en [entregables/biofrio_wokwi_project.zip](file:///home/richard/Documents/Ds8/entregables/biofrio_wokwi_project.zip)) y presiona **Start Simulation**.
 4. **Verificar geométricamente el circuito:** `python3 tools/verificar_circuito.py`

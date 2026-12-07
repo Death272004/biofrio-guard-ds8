@@ -29,7 +29,7 @@ LOG_PATH = os.path.join(BACKEND_DIR, "servidor.log")
 PUERTO_WEB = int(os.getenv("BIOFRIO_PORT", "8000"))
 URL_DASHBOARD = f"http://localhost:{PUERTO_WEB}"
 URL_ESTADO = f"http://127.0.0.1:{PUERTO_WEB}/api/estado"
-URL_WOKWI = "https://wokwi.com/projects/new/micropython-pi-pico-w"
+URL_WOKWI = os.getenv("WOKWI_PROJECT_URL", "https://wokwi.com/projects/482783232686248961")
 
 
 def actualizar_zip_wokwi():
