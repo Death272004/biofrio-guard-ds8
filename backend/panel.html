@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BioFrío Guard — Dashboard Real IoT</title>
+  <title>BioFrío Guard — Dashboard IoT</title>
   <style>
     :root {
       --bg: #0b1220;
@@ -237,7 +237,7 @@
         <div class="brand-icon">❄️</div>
         <div>
           <div class="brand-title">BioFrío Guard</div>
-          <div class="brand-sub">Cadena de Frío Farmacéutica IoT · 100% Datos Reales</div>
+          <div class="brand-sub">Cadena de Frío Farmacéutica IoT</div>
         </div>
       </div>
 
@@ -253,17 +253,16 @@
       <div class="nav-status">
         <span class="badge pill-muted" id="badge-circuito">Wokwi: Esperando...</span>
         <span class="badge" id="badge-mqtt">MQTT: --</span>
-        <button class="sec" id="btn-sonido" onclick="alternarSonidoPC()" style="padding:6px 10px; font-size:0.76rem;">🔇 Sonido PC: OFF</button>
       </div>
     </div>
   </nav>
 
   <main class="contenedor">
-    <!-- Banner Global de Alerta Real -->
+    <!-- Banner Global de Alerta -->
     <div class="banner-alarma idle" id="banner-alarma">
       <div>
-        <strong id="banner-titulo">Esperando conexión real del circuito Wokwi</strong>
-        <div class="card-meta" id="banner-detalle" style="margin-top:2px;">No se muestran datos ni alertas ficticias. Inicia la simulación en Wokwi para recibir telemetría real.</div>
+        <strong id="banner-titulo">Esperando conexión del circuito Wokwi</strong>
+        <div class="card-meta" id="banner-detalle" style="margin-top:2px;">Inicia la simulación en Wokwi para recibir telemetría por MQTT.</div>
       </div>
       <div>
         <span class="estado-conexion-pill desconectado" id="banner-conexion">
@@ -277,13 +276,13 @@
     <section class="pantalla activa" id="pantalla-resumen">
       <div class="seccion-header">
         <div>
-          <h2 class="seccion-titulo">Monitoreo en Tiempo Real</h2>
-          <div class="seccion-sub">Lecturas directas desde la Raspberry Pi Pico W por MQTT (sin datos simulados)</div>
+          <h2 class="seccion-titulo">Monitoreo en Vivo</h2>
+          <div class="seccion-sub">Lecturas directas desde la Raspberry Pi Pico W por MQTT</div>
         </div>
         <div class="acciones" style="margin-top:0;">
           <span class="badge" id="badge-estado">Estado: --</span>
           <span class="badge" id="badge-modo">Modo: --</span>
-          <button class="sec" onclick="enviarComando('FORZAR_LECTURA')">🔄 Solicitar Lectura Real</button>
+          <button class="sec" onclick="enviarComando('FORZAR_LECTURA')">🔄 Solicitar Lectura</button>
         </div>
       </div>
 
@@ -311,14 +310,14 @@
         <div class="card">
           <div class="card-label">Sensor Puerta (PIR)</div>
           <div class="card-val" id="val-puerta" style="font-size:1.3rem;">Sin datos</div>
-          <div class="card-meta" id="meta-origen">Esperando paquete MQTT real</div>
+          <div class="card-meta" id="meta-origen">Esperando paquete MQTT</div>
         </div>
       </section>
 
       <section class="grid-principal">
         <div class="card">
           <div class="card-title">
-            <span>Estado Real del Circuito (Actuadores y LCD)</span>
+            <span>Estado del Circuito (Actuadores y LCD)</span>
             <span class="card-label" id="estado-simulacion">Esperando Wokwi</span>
           </div>
           <div class="lcd-bezel">
@@ -358,12 +357,12 @@
 
         <div class="card">
           <div class="card-title">
-            <span>Tendencia Real (Temperatura y Humedad desde Wokwi)</span>
-            <span class="card-label">Últimas 25 lecturas reales</span>
+            <span>Tendencia (Temperatura y Humedad desde Wokwi)</span>
+            <span class="card-label">Últimas 25 lecturas</span>
           </div>
           <canvas id="grafica-rt" width="680" height="240"></canvas>
           <div class="card-meta" style="margin-top:8px;">
-            Línea azul: Temperatura real (°C) | Línea verde: Humedad real (%) | Bandas rojas: límites mín/máx de vacunas
+            Línea azul: Temperatura (°C) | Línea verde: Humedad (%) | Bandas rojas: límites mín/máx de vacunas
           </div>
         </div>
       </section>
@@ -374,9 +373,9 @@
       <div class="seccion-header">
         <div>
           <h2 class="seccion-titulo">Centro de Control Bidireccional</h2>
-          <div class="seccion-sub">Cada botón envía una orden real por MQTT a la Raspberry Pi Pico W en Wokwi</div>
+          <div class="seccion-sub">Cada botón envía una orden por MQTT a la Raspberry Pi Pico W en Wokwi</div>
         </div>
-        <button class="sec" onclick="enviarComando('FORZAR_LECTURA')">🔄 Sincronizar Estado Real</button>
+        <button class="sec" onclick="enviarComando('FORZAR_LECTURA')">🔄 Sincronizar Estado</button>
       </div>
 
       <section class="dos-col">
@@ -436,7 +435,7 @@
         </div>
       </section>
 
-      <div class="aviso-barra" id="aviso-cmd">Listo para enviar órdenes reales por MQTT al circuito Wokwi.</div>
+      <div class="aviso-barra" id="aviso-cmd">Listo para enviar órdenes por MQTT al circuito Wokwi.</div>
     </section>
 
     <!-- ==================== PANTALLA 3: HISTORIAL Y AUDITORIA ==================== -->
@@ -444,7 +443,7 @@
       <div class="seccion-header">
         <div>
           <h2 class="seccion-titulo">Historial SQLite y Auditoría de Eventos</h2>
-          <div class="seccion-sub">Registro persistente de todas las lecturas reales, interrupciones PIR y comandos confirmados</div>
+          <div class="seccion-sub">Registro persistente de todas las lecturas, interrupciones PIR y comandos confirmados</div>
         </div>
         <div class="acciones" style="margin-top:0;">
           <button class="sec" id="btn-f-todas" onclick="fijarFiltro('todas')">Todas</button>
@@ -454,7 +453,7 @@
 
       <section class="grid-stats">
         <div class="card">
-          <div class="card-label">Lecturas Reales Guardadas</div>
+          <div class="card-label">Lecturas Guardadas</div>
           <div class="card-val" id="stat-lecturas">0</div>
         </div>
         <div class="card">
@@ -472,7 +471,7 @@
       </section>
 
       <section class="card" style="margin-bottom: 16px;">
-        <div class="card-title"><span>Historial de Lecturas Reales (SQLite)</span></div>
+        <div class="card-title"><span>Historial de Lecturas (SQLite)</span></div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -494,7 +493,7 @@
 
       <section class="dos-col">
         <div class="card">
-          <div class="card-title"><span>Eventos e Interrupciones Reales del Circuito</span></div>
+          <div class="card-title"><span>Eventos e Interrupciones del Circuito</span></div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Hora</th><th>Tipo</th><th>Nivel</th><th>Detalle</th></tr></thead>
@@ -519,7 +518,7 @@
       <div class="seccion-header">
         <div>
           <h2 class="seccion-titulo">Circuito Placa Madre y Enlace con Wokwi</h2>
-          <div class="seccion-sub">Conexión MQTT real, plano ortogonal (0 cruces) y acceso directo al simulador guardado</div>
+          <div class="seccion-sub">Conexión MQTT, plano ortogonal (0 cruces) y acceso directo al simulador guardado</div>
         </div>
         <div class="acciones" style="margin-top:0;">
           <a href="https://wokwi.com/projects/482783232686248961" target="_blank" rel="noopener" style="text-decoration:none;">
@@ -534,11 +533,11 @@
 
       <section class="dos-col">
         <div class="card">
-          <div class="card-title"><span>Estado del Enlace Real MQTT</span></div>
+          <div class="card-title"><span>Estado del Enlace MQTT</span></div>
           <div class="info-box" id="box-enlace-estado" style="display:none;"></div>
           <div class="info-box">
             <strong>Circuito Wokwi → Dashboard:</strong><br/>
-            Mueve el sensor <strong>DHT22</strong>, dispara movimiento en el <strong>PIR</strong>, cambia la luz en el <strong>LDR</strong> o baja el <strong>potenciómetro UPS</strong> en Wokwi. Este panel solo muestra y alerta lo que realmente mide el circuito.
+            Mueve el sensor <strong>DHT22</strong>, dispara movimiento en el <strong>PIR</strong>, cambia la luz en el <strong>LDR</strong> o baja el <strong>potenciómetro UPS</strong> en Wokwi. Este panel muestra y alerta lo que mide el circuito.
           </div>
           <div class="info-box" style="margin-bottom:0;">
             <strong>Dashboard → Circuito Wokwi:</strong><br/>
@@ -556,11 +555,6 @@
   </main>
 
   <script>
-    let sonidoPC = false;
-    let audioCtx = null;
-    let datosRealesActivos = false;
-    let nivelAlarmaActual = "DESCONECTADO";
-    let alarmaSilenciadaActual = false;
     let filtroLecturas = "todas";
     let cacheUmbrales = { temp_min: 2.0, temp_max: 8.0 };
     let cacheLecturas = [];
@@ -598,40 +592,8 @@
       if (el) el.textContent = texto;
     }
 
-    function alternarSonidoPC() {
-      sonidoPC = !sonidoPC;
-      if (sonidoPC && !audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) audioCtx = new Ctx();
-      }
-      document.getElementById("btn-sonido").textContent =
-        sonidoPC ? "🔊 Sonido PC: ON" : "🔇 Sonido PC: OFF";
-    }
-
-    function emitirPitidoSiCorresponde() {
-      if (
-        !sonidoPC ||
-        !audioCtx ||
-        !datosRealesActivos ||
-        alarmaSilenciadaActual ||
-        nivelAlarmaActual === "NORMAL" ||
-        nivelAlarmaActual === "DESCONECTADO"
-      ) return;
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = nivelAlarmaActual === "CRITICA" ? "square" : "sine";
-      osc.frequency.value = nivelAlarmaActual === "CRITICA" ? 880 : 540;
-      gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.18);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 0.19);
-    }
-
     async function enviarComando(cmd, parametro = "") {
-      mostrarAviso("Enviando orden real " + cmd + " al circuito...");
+      mostrarAviso("Enviando orden " + cmd + " al circuito...");
       try {
         const res = await fetch("/api/comando", {
           method: "POST",
@@ -741,7 +703,7 @@
         ctx.fillStyle = "#94a3b8";
         ctx.font = "13px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("Esperando lecturas reales del circuito Wokwi por MQTT...", W / 2, H / 2);
+        ctx.fillText("Esperando lecturas del circuito Wokwi por MQTT...", W / 2, H / 2);
         ctx.textAlign = "left";
         return;
       }
@@ -793,13 +755,13 @@
 
       if (!inter.datos_reales_recibidos) {
         b.classList.add("idle");
-        tit.textContent = "Esperando conexión real del circuito Wokwi";
-        det.textContent = "Sin datos ni alertas ficticias. Inicia la simulación en Wokwi para recibir telemetría real por MQTT.";
+        tit.textContent = "Esperando conexión del circuito Wokwi";
+        det.textContent = "Inicia la simulación en Wokwi para recibir telemetría por MQTT.";
         return;
       }
 
       const est = String(ctrl.estado_sistema || "OPTIMO_2_8C");
-      const sufijo = inter.circuito_en_linea ? "" : " (Último estado real recibido; circuito sin señal reciente)";
+      const sufijo = inter.circuito_en_linea ? "" : " (Último estado recibido; circuito sin señal reciente)";
 
       if (est === "PRUEBA_ALARMA") {
         b.classList.add("crit");
@@ -809,19 +771,19 @@
           : "Buzzer y LED rojo activos en el circuito Wokwi.") + sufijo;
       } else if (est === "CRITICA_CALOR") {
         b.classList.add("crit");
-        tit.textContent = "ALERTA CRÍTICA REAL: TEMPERATURA ALTA (" + Number(sen.temperatura_c).toFixed(1) + " °C)";
+        tit.textContent = "ALERTA CRÍTICA: TEMPERATURA ALTA (" + Number(sen.temperatura_c).toFixed(1) + " °C)";
         det.textContent = "El sensor DHT22 del circuito excede el límite máximo de " + cacheUmbrales.temp_max + " °C." + sufijo;
       } else if (est === "CRITICA_FRIO") {
         b.classList.add("cold");
-        tit.textContent = "ALERTA CRÍTICA REAL: RIESGO DE CONGELACIÓN (" + Number(sen.temperatura_c).toFixed(1) + " °C)";
+        tit.textContent = "ALERTA CRÍTICA: RIESGO DE CONGELACIÓN (" + Number(sen.temperatura_c).toFixed(1) + " °C)";
         det.textContent = "El sensor DHT22 del circuito bajó del mínimo de " + cacheUmbrales.temp_min + " °C." + sufijo;
       } else if (est === "ALERTA_PREVENTIVA") {
         b.classList.add("warn");
-        tit.textContent = "ALERTA PREVENTIVA REAL EN CÁMARA DE VACUNAS";
+        tit.textContent = "ALERTA PREVENTIVA EN CÁMARA DE VACUNAS";
         det.textContent = "Un sensor del circuito (PIR puerta, luz LDR, humedad o batería UPS) superó su límite." + sufijo;
       } else {
         tit.textContent = "Cadena de Frío Segura (" + cacheUmbrales.temp_min + " °C – " + cacheUmbrales.temp_max + " °C)";
-        det.textContent = "Todos los sensores reales del circuito están dentro de rango normal." + sufijo;
+        det.textContent = "Todos los sensores del circuito están dentro de rango normal." + sufijo;
       }
     }
 
@@ -858,9 +820,6 @@
         const sen = inter.sensores || {};
         const ctrl = inter.controles || {};
         cacheUmbrales = umb;
-        datosRealesActivos = Boolean(inter.datos_reales_recibidos && inter.circuito_en_linea);
-        nivelAlarmaActual = ctrl.nivel_alarma || "DESCONECTADO";
-        alarmaSilenciadaActual = Boolean(ctrl.alarma_silenciada);
 
         const badgeCirc = document.getElementById("badge-circuito");
         if (inter.circuito_en_linea) {
@@ -880,13 +839,13 @@
           boxEnlace.innerHTML =
             "<strong>🟢 Circuito Wokwi conectado en vivo</strong> (" +
             (sen.dispositivo_id || "pico_biofrio_01") +
-            "). Último paquete real recibido hace " +
+            "). Último paquete recibido hace " +
             (inter.segundos_desde_ultima ?? 0) + " s (" +
             (inter.ultima_marca_tiempo || "--") + ").";
         } else if (inter.datos_reales_recibidos) {
           boxEnlace.style.display = "block";
           boxEnlace.innerHTML =
-            "<strong>🟡 Sin señal reciente del circuito.</strong> Última lectura real guardada en SQLite (" +
+            "<strong>🟡 Sin señal reciente del circuito.</strong> Última lectura guardada en SQLite (" +
             (inter.ultima_marca_tiempo || "--") + ").";
         } else {
           boxEnlace.style.display = "none";
@@ -922,10 +881,10 @@
           document.getElementById("val-puerta").textContent = sen.puerta_abierta ? "Puerta ABIERTA" : "Puerta CERRADA";
           document.getElementById("meta-origen").textContent = inter.circuito_en_linea
             ? "Origen: Circuito Wokwi (MQTT vivo)"
-            : "Origen: Última lectura real (SQLite)";
+            : "Origen: Última lectura (SQLite)";
           document.getElementById("estado-simulacion").textContent = inter.circuito_en_linea
-            ? "Telemetría real en vivo"
-            : "Última lectura real";
+            ? "Telemetría en vivo"
+            : "Última lectura";
           document.getElementById("txt-compresor").textContent = ctrl.compresor_activo ? "ENCENDIDO" : "APAGADO";
           document.getElementById("txt-cerrojo").textContent = ctrl.cerrojo_cerrado ? "Cerrado (90°)" : "Abierto (0°)";
           document.getElementById("txt-buzzer").textContent = ctrl.alarma_silenciada
@@ -937,7 +896,7 @@
           document.getElementById("val-luz").textContent = "-- %";
           document.getElementById("val-ups").textContent = "-- %";
           document.getElementById("val-puerta").textContent = "Sin datos";
-          document.getElementById("meta-origen").textContent = "Esperando paquete MQTT real";
+          document.getElementById("meta-origen").textContent = "Esperando paquete MQTT";
           document.getElementById("estado-simulacion").textContent = "Esperando Wokwi";
           document.getElementById("txt-compresor").textContent = "--";
           document.getElementById("txt-cerrojo").textContent = "--";
@@ -976,7 +935,7 @@
                 <td>${l.compresor_activo ? "ON" : "OFF"}</td>
                 <td class="${claseEstado(l.estado_sistema)}">${l.estado_sistema}</td>
               </tr>`).join("")
-          : '<tr><td colspan="8" style="text-align:center; color:#94a3b8;">Aún no hay lecturas reales recibidas desde el circuito Wokwi.</td></tr>';
+          : '<tr><td colspan="8" style="text-align:center; color:#94a3b8;">Aún no hay lecturas recibidas desde el circuito Wokwi.</td></tr>';
 
         document.getElementById("tabla-eventos").innerHTML = eventos.length
           ? eventos.map(e => `
@@ -986,7 +945,7 @@
                 <td class="${claseEstado(e.severidad)}">${e.severidad}</td>
                 <td>${e.descripcion}</td>
               </tr>`).join("")
-          : '<tr><td colspan="4" style="text-align:center; color:#94a3b8;">Sin eventos reales registrados todavía.</td></tr>';
+          : '<tr><td colspan="4" style="text-align:center; color:#94a3b8;">Sin eventos registrados todavía.</td></tr>';
 
         document.getElementById("tabla-comandos").innerHTML = comandos.length
           ? comandos.map(c => `
@@ -1006,7 +965,6 @@
     mostrarPantalla(hashInicial || "resumen");
     cargarTodo();
     setInterval(cargarTodo, 1500);
-    setInterval(emitirPitidoSiCorresponde, 1800);
   </script>
 </body>
 </html>

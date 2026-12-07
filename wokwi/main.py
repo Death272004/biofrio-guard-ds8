@@ -83,7 +83,9 @@ class SistemaBioFrio:
         }
         storage.guardar_en_bitacora("evento", evento)
         self._publicar_o_encolar(cfg.TOPICO_EVENTOS, evento)
-        print("[EVENTO]", severidad, tipo_evento, "-", descripcion)
+        tipo_limpio = str(tipo_evento).replace("_", " ")
+        desc_limpia = str(descripcion).replace("OPTIMO_2_8C", "OPTIMO 2-8C").replace("_", " ")
+        print("[EVENTO]", severidad, tipo_limpio, "-", desc_limpia)
 
     def _al_recibir_comando_mqtt(self, topico, mensaje):
         try:
