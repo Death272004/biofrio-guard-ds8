@@ -87,6 +87,27 @@
     .banner-alarma.cold { background: #0e2438; border-color: #0284c7; animation: pulso 1.3s infinite; }
     @keyframes pulso { 0%, 100% { opacity: 1; } 50% { opacity: 0.84; } }
 
+    .estado-conexion-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 700;
+      border: 1px solid var(--border); white-space: nowrap;
+    }
+    .estado-conexion-pill .dot {
+      width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+    }
+    .estado-conexion-pill.conectado {
+      background: rgba(34, 197, 94, 0.14); border-color: #22c55e; color: #4ade80;
+    }
+    .estado-conexion-pill.conectado .dot {
+      background: #22c55e; box-shadow: 0 0 8px #22c55e;
+    }
+    .estado-conexion-pill.desconectado {
+      background: rgba(239, 68, 68, 0.14); border-color: #ef4444; color: #f87171;
+    }
+    .estado-conexion-pill.desconectado .dot {
+      background: #ef4444; box-shadow: 0 0 8px #ef4444;
+    }
+
     /* Pantallas */
     .pantalla { display: none; animation: fadeIn 0.16s ease; }
     .pantalla.activa { display: block; }
@@ -244,10 +265,11 @@
         <strong id="banner-titulo">Esperando conexión real del circuito Wokwi</strong>
         <div class="card-meta" id="banner-detalle" style="margin-top:2px;">No se muestran datos ni alertas ficticias. Inicia la simulación en Wokwi para recibir telemetría real.</div>
       </div>
-      <div class="acciones" style="margin-top:0;">
-        <button class="danger" onclick="enviarComando('PROBAR_ALARMA')">🔔 Activar Alarma</button>
-        <button class="warn" onclick="enviarComando('SILENCIAR_ALARMA')">🔕 Silenciar</button>
-        <button class="ok" onclick="enviarComando('MODO_AUTO')">♻️ Modo Auto</button>
+      <div>
+        <span class="estado-conexion-pill desconectado" id="banner-conexion">
+          <span class="dot"></span>
+          <span id="banner-conexion-txt">Desconectado</span>
+        </span>
       </div>
     </div>
 
@@ -757,7 +779,17 @@
       const b = document.getElementById("banner-alarma");
       const tit = document.getElementById("banner-titulo");
       const det = document.getElementById("banner-detalle");
+      const pill = document.getElementById("banner-conexion");
+      const pillTxt = document.getElementById("banner-conexion-txt");
       b.className = "banner-alarma";
+
+      if (inter.circuito_en_linea) {
+        pill.className = "estado-conexion-pill conectado";
+        pillTxt.textContent = "Conectado";
+      } else {
+        pill.className = "estado-conexion-pill desconectado";
+        pillTxt.textContent = "Desconectado";
+      }
 
       if (!inter.datos_reales_recibidos) {
         b.classList.add("idle");
