@@ -14,8 +14,12 @@ def _ahora_iso():
 
 
 def _conectar():
+    necesita_esquema = (not os.path.exists(config.RUTA_BD)) or os.path.getsize(config.RUTA_BD) == 0
     conn = sqlite3.connect(config.RUTA_BD, timeout=10)
     conn.row_factory = sqlite3.Row
+    if necesita_esquema:
+        with open(config.RUTA_SCHEMA_SQL, "r", encoding="utf-8") as f:
+            conn.executescript(f.read())
     return conn
 
 
@@ -174,6 +178,7 @@ def obtener_resumen():
 
     return {
         "estadisticas": dict(est) if est else {},
+        "total_lecturas": est["total_lecturas"] if est else 0,
         "ultima_lectura": dict(ultima) if ultima else None,
         "total_eventos": total_eventos,
         "total_comandos": total_comandos,
