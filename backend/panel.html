@@ -513,9 +513,7 @@
       <section class="dos-col">
         <div class="card">
           <div class="card-title"><span>Estado del Enlace Real MQTT</span></div>
-          <div class="info-box" id="box-enlace-estado">
-            <strong>Estado del enlace:</strong> Esperando la primera lectura real desde el circuito Wokwi por MQTT (<code>utp/ds8/biofrio/lecturas</code>).
-          </div>
+          <div class="info-box" id="box-enlace-estado" style="display:none;"></div>
           <div class="info-box">
             <strong>Circuito Wokwi → Dashboard:</strong><br/>
             Mueve el sensor <strong>DHT22</strong>, dispara movimiento en el <strong>PIR</strong>, cambia la luz en el <strong>LDR</strong> o baja el <strong>potenciómetro UPS</strong> en Wokwi. Este panel solo muestra y alerta lo que realmente mide el circuito.
@@ -846,6 +844,7 @@
 
         const boxEnlace = document.getElementById("box-enlace-estado");
         if (inter.circuito_en_linea) {
+          boxEnlace.style.display = "block";
           boxEnlace.innerHTML =
             "<strong>🟢 Circuito Wokwi conectado en vivo</strong> (" +
             (sen.dispositivo_id || "pico_biofrio_01") +
@@ -853,12 +852,13 @@
             (inter.segundos_desde_ultima ?? 0) + " s (" +
             (inter.ultima_marca_tiempo || "--") + ").";
         } else if (inter.datos_reales_recibidos) {
+          boxEnlace.style.display = "block";
           boxEnlace.innerHTML =
-            "<strong>🟡 Sin señal reciente del circuito.</strong> Mostrando la última lectura real guardada en SQLite (" +
-            (inter.ultima_marca_tiempo || "--") + "). Inicia Wokwi para retomar datos en vivo.";
+            "<strong>🟡 Sin señal reciente del circuito.</strong> Última lectura real guardada en SQLite (" +
+            (inter.ultima_marca_tiempo || "--") + ").";
         } else {
-          boxEnlace.innerHTML =
-            "<strong>⚪ Esperando circuito Wokwi (Sin datos ficticios).</strong> Cuando presiones Play en Wokwi, los sensores reales aparecerán aquí automáticamente por MQTT.";
+          boxEnlace.style.display = "none";
+          boxEnlace.innerHTML = "";
         }
 
         const idActivo = document.activeElement ? document.activeElement.id : "";
