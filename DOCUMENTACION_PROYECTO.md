@@ -88,14 +88,13 @@ Puedes ver el tablero en [captura_dashboard_interactivo.png](file:///home/richar
 ## 6. Paso a paso para probarlo tú mismo (con un solo clic)
 
 1. **Abrir todo de una vez con el ejecutable**:
-   - Haz doble clic o ejecuta [BioFrio_Guard](file:///home/richard/Documents/Ds8/BioFrio_Guard) (o [iniciar_biofrio.sh](file:///home/richard/Documents/Ds8/iniciar_biofrio.sh) en Linux, o [iniciar_windows.bat](file:///home/richard/Documents/Ds8/iniciar_windows.bat) si estás en Windows).
-   - Cada vez que lo abres, primero revisa si había una copia anterior abierta, la cierra limpiamente para no dejar procesos colgados, prepara el cuaderno de datos y el paquete para Wokwi, enciende una sola instancia nueva del tablero y abre en tu navegador tanto `http://localhost:8000` como Wokwi.
-   - Cuando termines de usarlo, puedes apagar el programa de fondo ejecutando [detener_biofrio.sh](file:///home/richard/Documents/Ds8/detener_biofrio.sh).
-2. **Cargar el circuito en Wokwi en segundos**:
-   - Desde el mismo dashboard (`http://localhost:8000`), tienes un botón para **Descargar el archivo listo para Wokwi** y otro para copiar el plano ordenado del circuito.
-   - Al subirlo en Wokwi y darle al botón verde de iniciar, verás la pantallita encenderse con la temperatura (4.5 °C), la luz verde de estado seguro y los datos reales apareciendo automáticamente en el tablero.
+   - **En Windows:** Asegúrate de tener Python 3 instalado (marcando *"Add python.exe to PATH"* al instalarlo) y haz doble clic en [iniciar_windows.bat](iniciar_windows.bat). Cuando termines, haz doble clic en [detener_windows.bat](detener_windows.bat) para cerrar el servidor.
+   - **En Linux:** Haz doble clic o ejecuta [BioFrio_Guard](BioFrio_Guard) (o [iniciar_biofrio.sh](iniciar_biofrio.sh)). Cuando termines, ejecuta [detener_biofrio.sh](detener_biofrio.sh).
+   - Cada vez que lo abres, primero revisa si había una copia anterior abierta, la cierra limpiamente para no dejar procesos colgados, prepara el cuaderno de datos y el paquete para Wokwi, enciende una sola instancia nueva del tablero y abre en tu navegador tanto `http://localhost:8000` como tu circuito ya guardado en Wokwi (`https://wokwi.com/projects/482783232686248961`).
+2. **Encender el circuito en Wokwi**:
+   - En la pestaña de Wokwi que se abrió automáticamente, solo presiona el botón verde **Play**. Verás la pantallita encenderse con la temperatura (4.5 °C), la luz verde de estado seguro y el dashboard cambiar automáticamente a **Conectado**.
 3. **Interactuar de ida y vuelta en vivo**:
-   - Cambia la temperatura, dispara movimiento en la puerta, ajusta la luz o baja la batería en Wokwi para ver cómo se disparan las alertas reales en el tablero; y usa los botones del tablero para hacer sonar o silenciar la alarma y mover las piezas del circuito.
+   - Cambia la temperatura, dispara movimiento en la puerta, ajusta la luz o baja la batería en Wokwi para ver cómo se disparan las alertas en el tablero; y usa la pestaña **Control y Alarmas** del tablero para hacer sonar o silenciar la alarma y mover las piezas del circuito.
 
 ---
 
