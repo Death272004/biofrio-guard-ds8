@@ -9,6 +9,29 @@ RUTA_BD = os.path.join(BASE_DIR, "backend", "biofrio.db")
 RUTA_SCHEMA_SQL = os.path.join(BASE_DIR, "sql", "01_crear_tablas.sql")
 RUTA_PANEL_HTML = os.path.join(BASE_DIR, "backend", "panel.html")
 
+
+def _cargar_archivo_env():
+    """Carga variables locales desde backend/.env o .env sin dependencias externas."""
+    for ruta in (
+        os.path.join(BASE_DIR, "backend", ".env"),
+        os.path.join(BASE_DIR, ".env"),
+    ):
+        if not os.path.exists(ruta):
+            continue
+        with open(ruta, "r", encoding="utf-8") as f:
+            for linea in f:
+                linea = linea.strip()
+                if not linea or linea.startswith("#") or "=" not in linea:
+                    continue
+                clave, valor = linea.split("=", 1)
+                clave = clave.strip()
+                valor = valor.strip().strip('"').strip("'")
+                if clave and clave not in os.environ:
+                    os.environ[clave] = valor
+
+
+_cargar_archivo_env()
+
 # Servidor web local del panel y API
 HOST_WEB = os.getenv("BIOFRIO_HOST", "0.0.0.0")
 PUERTO_WEB = int(os.getenv("BIOFRIO_PORT", "8000"))
